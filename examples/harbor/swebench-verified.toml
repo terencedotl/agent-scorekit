@@ -1,0 +1,14 @@
+schema = "harbor-selection/v1"
+harbor = "0.28.0"
+dataset = "swebench-verified@1.0"
+revision = "86723674f04e4209ac479d0fb75d9d9f44b4377e"
+tasks = ["datasets/swebench-verified/django__django-15098"]
+task_toml_sha256 = "89760344f93862da427f7f5e9a443cb4cdbc04c75522a8f40e49acff3f0bc1b1"
+environment = "docker"
+n_samples = 1
+max_retries = 0
+timeout_sec = 600
+
+[[agents]]
+name = "oracle"
+version = "1.0.0"

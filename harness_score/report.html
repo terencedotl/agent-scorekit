@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Agent ScoreKit</title>
+<style>
+:root { --ink:#172c2a; --muted:#506561; --rule:#d7e0db; --accent:#006656; --select:#d9f0e7;
+  --warn:#913d23; --paper:#fafbf8; --wash:#eff4ef; color-scheme:light; accent-color:var(--accent) }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--paper); font: .94rem/1.5 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere; scrollbar-color:var(--muted) var(--paper) }
+::selection { color:var(--ink); background:#a8e5ce }
+main, header { width:min(1200px, 93%); margin:auto }
+header, .row, nav, .brand, label { display:flex; align-items:center; flex-wrap:wrap; gap:12px }
+header, .row { justify-content:space-between }
+header { border-bottom:1px solid var(--rule); padding:18px 0 }
+.brand { font-size:1.08rem; font-weight:700; letter-spacing:-.025em; gap:8px }
+.brand svg { color:var(--accent) }
+h1,h2,h3,p,figure { margin:0 }
+h1 { font-family:Georgia, "Times New Roman", serif; font-size:2.08rem; line-height:1.2; letter-spacing:-.035em }
+h2 { font-size:1.3rem; letter-spacing:-.02em }
+h3 { font-size:1rem }
+p,small,label,figcaption,.muted,footer { color:var(--muted); font-size:.87rem }
+p { max-width:74ch; margin:6px 0 }
+#study { font-size:.9rem }
+#notice, .warn { color:var(--warn); font-weight:600 }
+#notice { font-size:.87rem }
+.title { margin:30px 0 18px }
+button, select { font:inherit; color:inherit; cursor:pointer; touch-action:manipulation }
+select { max-width:100%; min-height:39px; background:#fff; color:var(--ink); padding:6px 10px;
+  font-weight:550; border:1px solid #98aca6; border-radius:7px }
+button { background:none; border:none; padding:0; color:var(--accent); font-weight:620 }
+button:hover { text-decoration:underline; text-underline-offset:3px }
+button:active, select:hover { color:#053d35 }
+:focus-visible { outline:3px solid #2874bf; outline-offset:2px }
+.grid { display:grid; grid-template-columns:minmax(0, 1.55fr) minmax(0, 1fr); gap:32px; align-items:start }
+.wrap { overflow:auto; scrollbar-color:#778f88 var(--wash); min-width:0 }
+table { width:100%; border-collapse:collapse; text-align:right; font-size:.89rem }
+th,td { border-bottom:1px solid var(--rule); padding:11px 10px; white-space:nowrap }
+thead th { color:var(--muted); font-weight:550; font-size:.8rem; background:var(--wash) }
+th:first-child,td:first-child { text-align:left; white-space:normal; min-width:88px }
+tbody th { font-weight:530 }
+#compare th button { min-height:24px; text-align:left }
+#compare tbody tr.selected { background:var(--select) }
+#compare tbody tr:not(.selected):hover { background:var(--wash) }
+#compare td button { text-decoration:underline; text-underline-offset:4px; text-decoration-color:#91b4ac; min-width:28px }
+#compare small { display:block; font-size:.74rem }
+.score { font-weight:660 }
+.score meter { display:inline-block; width:46px; height:7px; margin-right:8px; vertical-align:middle;
+  background:var(--rule); border:none; border-radius:2px; overflow:hidden }
+meter::-webkit-meter-bar { background:var(--rule); border:none }
+meter::-webkit-meter-optimum-value { background:var(--accent) }
+meter::-moz-meter-bar { background:var(--accent) }
+figure { padding-top:8px }
+figure svg { width:100%; max-height:316px; display:block; overflow:visible }
+figure text { fill:var(--muted); font:12px system-ui,sans-serif }
+figure text.label { font-weight:650; fill:var(--accent) }
+figcaption { text-align:center; line-height:1.5 }
+#pairs small { display:block; font-variant-numeric:tabular-nums }
+#pairs th { white-space:normal }
+#pairs td { overflow-wrap:anywhere; white-space:normal }
+#pairs tbody th { min-width:0 }
+#compare td button { min-height:26px; white-space:nowrap }
+#compare th button { overflow-wrap:anywhere }
+#explain { margin:15px 0 28px; font-size:.87rem }
+summary { cursor:pointer; font-weight:600; color:var(--accent) }
+section { border-top:2px solid var(--ink); padding-top:18px }
+nav { gap:20px }
+nav button { color:var(--muted); font-size:.9rem; padding:8px 0; border-bottom:2px solid transparent }
+nav button[aria-pressed=true] { color:var(--accent); border-color:currentColor }
+#context { margin:6px 0 15px }
+#details h3 { margin:20px 0 10px }
+#details .wrap { margin-top:10px }
+#details .row { margin:12px 0 }
+#details td small { display:block }
+#details td.text { white-space:normal; text-align:left }
+#details tbody tr:hover { background:var(--wash) }
+#details .grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+#details .grid th { white-space:normal }
+#details details { margin-top:18px }
+#filter { min-width:135px }
+footer { border-top:1px solid var(--rule); margin:36px 0; padding:14px 0; font-size:.8rem }
+footer code { font-size:.74rem }
+@media(max-width:1020px) {
+ .grid { grid-template-columns:1fr; gap:18px }
+ figure { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:12px }
+ figure svg { max-height:240px }
+ figcaption { text-align:left }
+}
+@media(max-width:710px) {
+ main, header { width:92% }
+ header { gap:5px; padding:12px 0 }
+ h1 { font-size:1.56rem }
+ .title { margin:21px 0 14px }
+ #compare { font-size:.81rem; table-layout:fixed }
+ #compare th,#compare td { padding:8px 3px; white-space:normal; min-width:0 }
+ #compare th:first-child { width:26% }
+ #compare th:nth-child(2) { width:16% }
+ #compare th:nth-child(4) { width:26% }
+ #compare th:last-child { width:11% }
+ #compare thead th {font-size:.73rem}
+ #compare .score meter { display:none }
+ #compare th button,#compare td button { min-height:32px }
+ #pairs table { table-layout:fixed }
+ #pairs th:nth-child(2) { width:18% }
+ #pairs th:first-child { width:26%; min-width:0 }
+ #pairs small { font-size:.79rem }
+ #pairs td small { white-space:nowrap }
+ .grid, #details .grid, figure { grid-template-columns:1fr; gap:10px }
+ figcaption { text-align:center }
+ nav { width:100%; gap:16px }
+ nav button { font-size:.85rem }
+ select { font-size:1rem }
+ #details table {font-size:.82rem}
+ #details th, #details td {padding:10px 6px}
+}
+@media(max-width:375px){
+ #compare td button,#pairs td small { font-size:.72rem }
+ #compare th:first-child { width:24% }
+ #compare .suffix { display:none }
+ #compare thead th {font-size:.72rem}
+ #details #pairs th,#details #pairs td {padding:9px 3px}
+}
+@media print {body {background:white} main,header {width:100%} .wrap {overflow:visible} nav button[aria-pressed=false] {display:none} tr {break-inside:avoid} }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 3v22h22M7 7h7v6h7v7"/><circle cx="8" cy="18" r="2" fill="currentColor"/></svg>Agent ScoreKit</div>
+  <div id="notice"></div>
+</header>
+<main>
+<noscript>Enable JavaScript to inspect the report or open report.md for the text version.</noscript>
+<div class="row title">
+  <div><h1>Configuration comparison</h1><p id="study"></p></div>
+  <label>Resource <select id="resource"></select></label>
+</div>
+<div class="grid">
+  <div class="wrap"><table id="compare" aria-label="Configurations against the frozen baseline">
+    <thead><tr><th scope="col" aria-label="Configuration">Config<span class="suffix">uration</span></th><th scope="col">Pareto</th><th scope="col">Pass rate</th><th scope="col">Per pass</th><th scope="col">Lost</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <figure><div id="plot"></div><figcaption id="caption"></figcaption></figure>
+</div>
+<p id="missing" class="warn"></p>
+<details id="explain"><summary>How the Pareto score works</summary>
+<p>One configuration dominates another when it matches or beats it on every declared objective and improves on at least one. The score is the percentage of peers that do not dominate the configuration. Every frontier member scores 100. Equal scores can hide different trade-offs.</p>
+<p id="axes"></p><p>Changing the displayed resource leaves the frozen objectives and scores intact. Missing coordinates withhold all scores. A score does not authorize adoption.</p></details>
+<section id="inspect" aria-labelledby="name">
+  <div class="row">
+    <h2 id="name" aria-live="polite"></h2>
+    <nav aria-label="Inspect configuration">
+      <button data-view="costs">Costs</button>
+      <button data-view="tasks">Task pairs</button>
+      <button data-view="proof">Score details</button>
+    </nav>
+  </div>
+  <p id="context"></p>
+  <div id="details"></div>
+</section>
+<footer id="foot"></footer>
+</main>
+<script type="application/json" id="data"><!--SCORECARD--></script>
+<script>
+'use strict'
+const data = JSON.parse(document.getElementById('data').textContent)
+const $ = id => document.getElementById(id)
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const words = key => key.replaceAll('_',' ')
+const labels = {operating_usd:'Operating USD', billed_usd:'Billed USD', estimate_usd:'Estimated USD',
+  tokens:'Tokens', elapsed_seconds:'Elapsed seconds', active_seconds:'Active seconds', quality:'Strict pass rate'}
+const label = key => labels[key] || words(key)
+const fmt = n => n == null ? '—' : n.toLocaleString('en-US',{maximumSignificantDigits:5})
+const pct = n => n == null ? '—' : (100*n).toLocaleString('en-US',{maximumFractionDigits:2})+'%'
+const score = n => n == null ? '—' : n<100 && n>=99.95 ? '<100' : n.toLocaleString('en-US',{maximumFractionDigits:1})
+const {base,arms} = data
+const names = Object.keys(arms).sort((a,b) => arms[b].score - arms[a].score)
+let selected = names.find(n=>arms[n].outcomes?.A_only) || names.find(n=>n!==base)
+let metric = data.primary, view = 'costs', filter = 'all'
+const price = n => n == null ? '—' : (metric.endsWith('_usd') ? '$' : '') + fmt(n)
+const objective = k => k.startsWith('assigned:') ? label(k.slice(9))+' / assignment' :
+  ['quality','grade','functional'].includes(k) ? label(k) : label(k)+' / pass'
+const baseline = new Map(arms[base].tasks.map(t=>[t.pair,t]))
+const text = (id,s) => $(id).textContent=s
+const cell = v => Array.isArray(v) ? esc(v[0])+'<small>'+esc(v[1])+'</small>' : esc(v)
+const table = (head,rows) => '<div class="wrap"><table><thead><tr>'+head.map(v=>'<th scope="col">'+esc(v)+'</th>').join('')+
+  '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((v,i)=>i?'<td>'+cell(v)+'</td>':'<th scope="row">'+cell(v)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>'
+function renderOverview(){
+  $('rows').innerHTML=names.map((name,i)=>{
+    const a=arms[name], active=selected===name
+    const losses=a.outcomes?.A_only
+    return '<tr class="'+(active?'selected':'')+'"><th scope="row"><button data-index="'+i+'" data-open="proof" aria-pressed="'+active+'">'+esc(name)+'</button>'+
+      (name===base?'<small>Baseline</small>':'')+(a.critical || a.protected_losses.length?'<small class="warn">Blocked</small>':'')+'</th>'+
+      '<td class="score">'+(a.score==null?'':'<meter aria-hidden="true" min="0" max="100" value="'+a.score+'"></meter>')+score(a.score)+'</td>'+
+      '<td>'+pct(a.strict_rate)+'</td><td><button data-index="'+i+'" data-open="costs" aria-label="Inspect '+esc(name)+' costs">'+price(a.costs[metric].per_pass)+'</button></td>'+
+      '<td>'+(losses==null?'—':'<button data-index="'+i+'" data-open="lost" class="'+(losses?'warn':'')+'" aria-label="Show '+losses+' regressions for '+esc(name)+'">'+losses+'</button>')+'</td></tr>'
+  }).join('')
+  const points=names.filter(n=>arms[n].strict_rate!=null && arms[n].costs[metric].per_pass!=null)
+  if(!points.length){
+    text('plot','No measured cost per pass for this resource.')
+    text('caption','Check measurement coverage or choose another resource.')
+    return
+  }
+  const max=Math.max(...points.map(n=>arms[n].costs[metric].per_pass)) || 1
+  const x=n=>55+305*(arms[n].costs[metric].per_pass/max), y=n=>222-194*arms[n].strict_rate
+  let svg='<svg viewBox="0 0 414 270" role="img" aria-label="Strict pass rate against resource per pass">'
+  for(const k of [0,.25,.5,.75,1]){
+    svg+='<path stroke="#d7e0db" d="M55 '+(222-k*194)+'h305"/><text x="45" y="'+(226-k*194)+'" text-anchor="end">'+pct(k)+'</text>'
+    if(k===0||k===.5||k===1) svg+='<text x="'+(55+k*305)+'" y="244" text-anchor="middle">'+price(k*max)+'</text>'
+  }
+  svg+='<text x="55" y="14">Strict pass rate</text><text x="207" y="266" text-anchor="middle">'+esc(label(metric))+' / pass</text>'
+  for (const n of [...points.filter(n=>n!==selected),...points.filter(n=>n===selected)]){
+    const active=n===selected
+    const hint=esc(n)+' · '+pct(arms[n].strict_rate)+' · '+price(arms[n].costs[metric].per_pass)
+    if(active)svg+='<circle cx="'+x(n)+'" cy="'+y(n)+'" r="12" fill="#b2e3d1"/>'
+    svg+='<circle cx="'+x(n)+'" cy="'+y(n)+'" r="'+(active?6:5)+'" stroke="white" fill="'+(active?'#006656':'#657b77')+'"><title>'+hint+'</title></circle>'
+    if(active)svg+='<text class="label" x="360" y="14" text-anchor="end">'+esc(n.length>18?n.slice(0,16)+'…':n)+'</text>'
+  }
+  $('plot').innerHTML=svg+'</svg>'
+  const other=Object.keys(data.axes).filter(k=>k!=='quality' && k!==metric)
+  text('caption','Higher and further left is better. '+(points.length<names.length?points.length+' of '+names.length+' plotted. ':'')+
+    (other.length?'Objectives outside this chart include '+other.map(objective).join(', ')+'.':'Scores use the frozen objectives.'))
+}
+function costs(a){
+  const b=arms[base].costs[metric], c=a.costs[metric], shared=c.shared_passes
+  const row=(title,x,y)=>selected===base?[title,price(x)]:[title,price(x),price(y)]
+  const head=selected===base?[label(metric),base]:[label(metric),base,selected]
+  const rows=[row('Per strict pass',b.per_pass,c.per_pass),row('Per assignment',b.per_assignment,c.per_assignment),
+    row('Total spend',b.total,c.total),row('Passed tasks',b.by_outcome.passed,c.by_outcome.passed),
+    row('Failed tasks',b.by_outcome.failed,c.by_outcome.failed),row('Unresolved tasks',b.by_outcome.unresolved,c.by_outcome.unresolved)]
+  if(c.total==null || b.total==null)rows.push(row('Known subtotal',b.observed_subtotal,c.observed_subtotal))
+  const comparison=selected===base?'<p>Select a second configuration to inspect shared passes.</p>':
+    table(['Comparison', 'Saving vs. '+base],[['All attempts per strict pass', pct(c.saving)],['Shared passes only',pct(shared.saving)]])+
+    '<p>'+shared.count+' pairs passed in both configurations. Mean '+esc(label(metric).toLowerCase())+' per shared pass was '+price(shared.baseline_mean)+' for '+esc(base)+' and '+price(shared.candidate_mean)+' for '+esc(selected)+'.</p>'
+  return '<div class="grid"><div>'+table(head,rows)+'<p>Coverage for '+esc(selected)+' is '+c.known+' of '+a.planned+' assignments.'+(selected===base?'':' Coverage for '+esc(base)+' is '+b.known+' of '+arms[base].planned+'.')+' A dash means unavailable.</p></div>'+
+    '<div>'+comparison+'<p>Per pass includes failures and retries at the planned task weights. Totals use raw measurements. Shared passes give equal weight to each jointly successful pair.</p>'+
+    '<button data-tasks="failed">Inspect failed tasks</button></div></div>'
+}
+function proof(a){
+  const dom=a.dominators
+  let reason=dom==null?'Scores withheld for the full panel.':dom.length?
+    'Dominated by '+dom.map(d=>d.by+' ('+d.better_on.map(objective).join(', ')+')').join(', ')+'.':
+    'No other configuration dominates this one.'
+  const decision=a.decision?.reasons || []
+  const details=[...new Set([...a.excluded,...decision])].map(words)
+  return '<p>'+esc(reason)+'</p>'+table(['Objective','Preferred',selected],Object.entries(data.axes).map(([k,dir])=>
+    [objective(k),dir==='max'?'Higher':'Lower',k==='quality'?pct(a.coordinates[k]):fmt(a.coordinates[k])]))+
+    '<h3>Evidence</h3><p>Frontier appearances in valid resamples: '+fmt(a.appearances)+' / '+fmt(data.valid_draws)+'. '+fmt(data.draws-data.valid_draws)+' resamples were undefined.</p>'+
+    '<p>'+esc(details.join(' · '))+'</p>'+Object.entries(a.activation).map(([k,states])=>'<p>'+esc(k)+' · '+esc(Object.entries(states).map(([s,v])=>s+' '+v).join(' · '))+'</p>').join('')
+}
+function category(t){
+  const b=baseline.get(t.pair)
+  if(b.issues.length||t.issues.length||t.strict==null||b.strict==null)return 'Unknown'
+  return t.strict ? (b.strict?'Both passed':'Gained') : (b.strict?'Lost':'Both failed')
+}
+function outcome(t){
+  if(t.critical)return 'Critical violation'
+  if(t.issues.length)return t.issues.map(words).join(', ')
+  if(t.strict==null)return 'Unknown'
+  if(t.strict)return 'Pass'
+  return t.status!=='completed'?words(t.status):t.functional?'Scope failed':'Failed check'
+}
+function taskRows(){
+  const rows=arms[selected].tasks.filter(t=>filter==='all'||(filter==='failed'?t.strict===false:category(t)===filter))
+  const result=rows.map(t=>{
+    const b=baseline.get(t.pair)
+    const task=[t.external_task+' · '+t.repeat,t.slot+(t.protected?' · protected':'')]
+    const outcomeCost=r=>[outcome(r),price(r.costs[metric])]
+    return selected===base?[task,outcomeCost(t)]:[task,category(t),outcomeCost(b),outcomeCost(t)]
+  })
+  $('pairs').innerHTML=result.length?table(selected===base?['Task · repeat',base]:['Task · repeat','Result',base,selected],result):
+    '<p>No task pairs match this filter. Choose all pairs to inspect every assignment.</p>'
+  text('count',result.length+' of '+arms[selected].planned+' pairs · '+label(metric))
+}
+function renderDetail(){
+  const a=arms[selected]
+  text('name',selected+(base===selected?' · Baseline':' vs. '+base))
+  text('context',a.passed+' strict passes out of '+a.known+' known outcomes · '+(a.planned-a.known)+' unknown · '+
+    (a.decision?words(a.decision.action):'Baseline')+(a.critical?' · '+a.critical+' critical violations':'')+
+    (a.protected_losses.length?' · '+a.protected_losses.length+' protected regressions':''))
+  document.querySelectorAll('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view))
+  if(view==='tasks'){
+    $('details').innerHTML='<div class="row"><label>Outcomes <select id="filter"><option value="all">All pairs</option><option value="Lost">Regressions</option><option value="Gained">Gains</option><option>Both passed</option><option>Both failed</option><option value="failed">All failures</option><option>Unknown</option></select></label><small id="count"></small></div><div id="pairs"></div>'
+    $('filter').value=filter
+    $('filter').onchange=e=>{filter=e.target.value;taskRows()}
+    taskRows()
+  } else $('details').innerHTML=view==='costs'?costs(a):proof(a)
+}
+function showDetail(next,mode='all'){
+  view=next;filter=mode;renderDetail()
+  const top=$('inspect').getBoundingClientRect().top
+  if(top<0||top>innerHeight-300)$('inspect').scrollIntoView()
+}
+$('rows').onclick=e=>{
+  const btn=e.target.closest('button')
+  if(!btn)return
+  selected=names[Number(btn.dataset.index)]
+  renderOverview()
+  $('rows').querySelector('[data-index="'+btn.dataset.index+'"][data-open="'+btn.dataset.open+'"]').focus({preventScroll:true})
+  if(btn.dataset.open==='lost')showDetail('tasks','Lost')
+  else showDetail(btn.dataset.open)
+}
+document.querySelector('nav').onclick=e=>{if(e.target.dataset.view)showDetail(e.target.dataset.view)}
+$('details').onclick=e=>{if(e.target.dataset.tasks)showDetail('tasks',e.target.dataset.tasks)}
+for(const key of data.metrics)$('resource').add(new Option(label(key),key))
+$('resource').onchange=e=>{metric=e.target.value; renderOverview();renderDetail()}
+text('notice',data.synthetic?'Synthetic study · No product recommendation':data.eligible?.length?'Eligible frontier · '+data.eligible.join(', '):'Descriptive results · No eligible frontier')
+text('study',data.study+' · '+data.block+' · '+names.length+' configurations · '+arms[base].planned+' pairs per comparison')
+text('axes','Frozen objectives: '+Object.entries(data.axes).map(([k,v])=>objective(k)+' ('+v+')').join(', ')+'.')
+if(Object.keys(data.missing).length)text('missing','Scores withheld. Missing objectives: '+Object.entries(data.missing).map(([n,ms])=>n+' ('+ms.map(objective).join(', ')+')').join(', ')+'.')
+text('foot','Agent ScoreKit · '+data.track+' · '+data.stage+' · '+data.isolation.clean_verified+' verified isolated, '+data.isolation.unknown+' unknown, '+data.isolation.contaminated+' contaminated · Report SHA-256 '+data.report_sha256)
+renderOverview()
+renderDetail()
+</script>
+</body>
+</html>

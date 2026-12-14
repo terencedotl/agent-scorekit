@@ -1,0 +1,23 @@
+schema = "harbor-selection/v1"
+harbor = "0.28.0"
+dataset = "local-counter@1"
+revision = "5cdf0153ac50a23ce34342cd5e8ff9e2a0d09efecb337c5e10a871d380d6ad35"
+tasks = ["counter"]
+environment = "counter-seatbelt"
+n_samples = 1
+max_retries = 0
+timeout_sec = 5
+
+[[agents]]
+name = "nop"
+version = "1.0.0"
+
+[[agents]]
+name = "oracle"
+version = "1.0.0"
+
+[[agents]]
+name = "counter-agent"
+version = "1.0.0"
+model = "counter-v1"
+args = { change_label = true }

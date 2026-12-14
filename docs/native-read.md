@@ -1,0 +1,11 @@
+# Read-only native turns
+
+`runners.codex_read.OrderedReadSession` is an opt-in consumer for the Codex 0.177.3 app-server. It supervises one dynamic read at a time. It has no provider, credential access or execution command. The caller supplies an isolated thread, a bounded pipe, an absolute deadline, a durable event sink, a safety check and an operation that independently enforces the file boundary. Close the process group on any stop.
+
+Use the same arguments as `runners.codex_turn.NativeSession`. Enable `expect_high_update=True` only for a verified built-in descriptor supporting reasoning effort updates and a high-effort task. A configuration notification must match the current thread and turn, the exact high-effort shape and the initial user input phase. The supervisor accepts at most one before any read or receipt. Unexpected updates, unrecognized events, permission requests and extra capabilities stop the turn.
+
+A read needs an authorized tool catalog, matching user input, a direct read declaration, the same call and arguments in its lifecycle notice and dynamic request, and a fresh completion on the same turn. The client may request a read while the response is still streaming. The supervisor holds that request until the lifecycle and the next valid raw completion have both arrived. It submits the original request to the existing checks exactly once. A missing receipt, an interruption during the wait, a mismatched identity or a second outstanding read cannot release the operation. A successful turn also needs a completed tool, its output, a subsequent receipt and a terminal event.
+
+The event sink must accept the additional bounded `stage` and `subcheck` fields on status and error records. They distinguish a host or protocol stop from a tool or authorization failure. Keep earlier sealed records and schemas separate. The stage is relative to local callbacks. It cannot establish when a provider received a request. Raw completion counters and cumulative thread totals overlap. Count only unique raw completions. A retry notice alone gives no resend count.
+
+Run `python3.12 -m unittest tests.test_codex_turn tests.test_codex_read` for finite input streams with no host process or network.

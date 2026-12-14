@@ -1,0 +1,14 @@
+{
+  "name": "agent-scorekit",
+  "version": "1.0.0",
+  "description": "Offline Pareto scoring and paired cost reports for agent harnesses and plugins. Requires CPython 3.12.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/terencedotl/agent-scorekit.git"
+  },
+  "homepage": "https://github.com/terencedotl/agent-scorekit#readme",
+  "bugs": "https://github.com/terencedotl/agent-scorekit/issues",
+  "bin": { "agent-scorekit": "bin/agent-scorekit.cjs" },
+  "files": ["bin/agent-scorekit.cjs", "agent_scorekit.py", "harness_score/*.py", "harness_score/report.html", "README_zh.md"]
+}

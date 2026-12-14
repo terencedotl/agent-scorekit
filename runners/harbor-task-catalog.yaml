@@ -1,0 +1,688 @@
+# Harbor task selection catalog for the planning agent
+
+# Start with profiles. Follow each task key to tasks, then to its benchmark and source.
+title: "Harbor task selection catalog"
+reviewed_on: "2026-12-14"
+catalog_version: 1
+scope: "Planner reference for selecting published tasks before a harness-score comparison. Use the original Harbor task package for execution. This file does not launch a job."
+
+selection:
+  - "Use requested keys or a matching profile. For a general comparison, propose daily. For research without a model judge, intersect research and no_model_judge. Use product_research for vendor or protocol evidence."
+  - "Profiles overlap. Take the ordered union by exact task key. Resolve keys through tasks, then look up their benchmark policies and pinned sources. Never expand a task into its whole dataset."
+  - "Confirm the requested arms, repetitions, fees and runtime support. Report the exact list and planned assignments (unique tasks × arms × repetitions) before execution. A profile does not authorize spending or runs."
+  - "Load the original task directory at the listed commit with its own environment, prompt and verifier. Preserve publisher settings. Use the installed Harbor version's supported path syntax. Never pass catalog keys as Hub identifiers."
+  - "Record missing services, incompatible versions and unavailable tasks explicitly. Keep the planned slot, with no silent substitution. Retry a network interruption on the same assignment and retain attempt history."
+  - "Keep this catalog, verifier details, scoring credentials and other arms' results outside measured sessions. Give the solver the original task setup, including any publisher-provided tools and simulated user messages."
+  - "Use the same task revision, solver capabilities, web access, judge settings and service state across arms. Record observed costs separately for the solver, search, sandbox, simulator and judge."
+
+reporting:
+  - "Use the publisher's primary reward for each valid trial. Report pass rate for binary tasks and per-benchmark mean plus per-task values for partial credit. Keep the native detail fields. No universal threshold or cross-suite percentage."
+  - "Keep raw verifier results and failure diagnostics. A missing reward is not zero. Inspect infrastructure errors even if a wrapper initialized the reward to zero. Report planned, completed and blocked counts."
+  - "Report elapsed time, tool calls, cached and uncached input, output and known costs separately. Do not infer billed cost from token totals. Preserve unknown usage as unknown."
+
+field_guide:
+  task_key: "Stable local lookup key. Directory is relative to the source repository at its exact commit. Open the task link to inspect the package."
+  status: "candidate = in daily, optional = available for specific goals, review = excluded from profiles pending checks."
+  web_research: "True means the task involves external web retrieval. False allows network use for setup or services."
+  model_judge: "Refers to evaluation only. A simulator, browser, web search or compute provider may also incur fees."
+  agent_timeout_sec: "Publisher time allowance. Multi-step tasks list per-stage allowances in order. Resource fields refer to the agent environment. Budget separately for setup, services and verification."
+  verification: "Task instructions, task.toml and tests/test.sh reviewed statically. Runtime compatibility, cloud costs and actual scores are untested."
+  score: "Read tasks[key].benchmark, then benchmarks[benchmark].metric and rule. The checks field describes the deliverable or acceptance conditions. No prior agent scores are implied."
+  sources: "Resolve benchmarks[benchmark].source via sources. Each task also links directly to the pinned directory. The instruction and verifier entry points are instruction.md and tests/test.sh."
+  more_benchmarks: "Discovery only. Entries are Hub dataset identifiers or adapter URLs. Select and verify specific tasks before scheduling. Never treat a dataset as one task."
+harbor_guide: "https://docs.harborframework.com/jobs/run-a-job"
+
+profiles:
+
+  daily:
+    purpose: "Broad sample from the previous recommendation. Show the database and judge requirements before scheduling."
+    count: 12
+    tasks:
+      - "featbench/modelcontextprotocol__python-sdk-722"
+      - "featbench/openai__openai-agents-python-1124"
+      - "terminal-bench/react-lead-form"
+      - "terminal-bench/cumulative-layout-shift"
+      - "terminal-bench/session-window-debug"
+      - "terminal-bench/live-database-cutover"
+      - "swtbench-verified/pytest-dev__pytest-10356"
+      - "swtbench-verified/sympy__sympy-20438"
+      - "deepsynth/11"
+      - "deepsynth/19"
+      - "dabstep/dabstep-1274"
+      - "widesearch/widesearch-ws-zh-002"
+
+  development:
+    purpose: "Implement features, fix UI behavior, debug state, migrate a database and write regression tests."
+    count: 8
+    tasks:
+      - "featbench/modelcontextprotocol__python-sdk-722"
+      - "featbench/openai__openai-agents-python-1124"
+      - "terminal-bench/react-lead-form"
+      - "terminal-bench/cumulative-layout-shift"
+      - "terminal-bench/session-window-debug"
+      - "terminal-bench/live-database-cutover"
+      - "swtbench-verified/pytest-dev__pytest-10356"
+      - "swtbench-verified/sympy__sympy-20438"
+
+  research:
+    purpose: "Compare web synthesis, numerical work, document analysis and Chinese table extraction."
+    count: 4
+    tasks:
+      - "deepsynth/11"
+      - "deepsynth/19"
+      - "dabstep/dabstep-1274"
+      - "widesearch/widesearch-ws-zh-002"
+
+  no_model_judge:
+    purpose: "Use the deterministic tasks from daily, including both web investigations. Keep the DeepSynth model fallback disabled."
+    count: 11
+    tasks:
+      - "featbench/modelcontextprotocol__python-sdk-722"
+      - "featbench/openai__openai-agents-python-1124"
+      - "terminal-bench/react-lead-form"
+      - "terminal-bench/cumulative-layout-shift"
+      - "terminal-bench/session-window-debug"
+      - "terminal-bench/live-database-cutover"
+      - "swtbench-verified/pytest-dev__pytest-10356"
+      - "swtbench-verified/sympy__sympy-20438"
+      - "deepsynth/11"
+      - "deepsynth/19"
+      - "dabstep/dabstep-1274"
+
+  no_web_research:
+    purpose: "No open-web research or extra model judge. Container setup, dependencies and solver calls may still require a network. Excludes the large database workload."
+    count: 8
+    tasks:
+      - "featbench/modelcontextprotocol__python-sdk-722"
+      - "featbench/openai__openai-agents-python-1124"
+      - "terminal-bench/react-lead-form"
+      - "terminal-bench/cumulative-layout-shift"
+      - "terminal-bench/session-window-debug"
+      - "swtbench-verified/pytest-dev__pytest-10356"
+      - "swtbench-verified/sympy__sympy-20438"
+      - "dabstep/dabstep-1274"
+
+  product_research:
+    purpose: "Compare public software and protocol evidence. Requires paid fetch and judging services."
+    count: 3
+    tasks:
+      - "wandr/coding-agent-protocols"
+      - "wandr/social-api-vendor-evidence"
+      - "wandr/ai-mlops-vendor-claims"
+
+  code_investigation:
+    purpose: "Explain existing code from runtime evidence without editing it. Requires a rubric judge."
+    count: 2
+    tasks:
+      - "swe-atlas-qna/qa-6905333b74f22949d97ba999"
+      - "swe-atlas-qna/qa-6905333b74f22949d97ba998"
+
+  interactive_development:
+    purpose: "Measure implementation and handoffs over five stages with a simulated user."
+    count: 2
+    tasks:
+      - "swe-interact/deepswe_clack-async-autocomplete-options"
+      - "swe-interact/deepswe_awilix-async-container-initialization"
+
+  test_writing:
+    purpose: "Revisit the six earlier issue identities with test-writing objectives. Keep these scores separate from repair scores."
+    count: 6
+    tasks:
+      - "swtbench-verified/django__django-11333"
+      - "swtbench-verified/django__django-15103"
+      - "swtbench-verified/pytest-dev__pytest-10051"
+      - "swtbench-verified/pytest-dev__pytest-10356"
+      - "swtbench-verified/sympy__sympy-20438"
+      - "swtbench-verified/sympy__sympy-22080"
+
+  paper_work:
+    purpose: "Analyze and reproduce material in a simulated company with file sharing and chat."
+    count: 2
+    tasks:
+      - "theagentcompany/research-answer-questions-on-paper"
+      - "theagentcompany/research-reproduce-figures"
+
+sources:
+
+  harbor_datasets:
+    repository: "https://github.com/harbor-framework/harbor-datasets"
+    commit: "37db108843a49bb31a592e37a75e2c40dc3f9749"
+
+  swe_atlas:
+    repository: "https://github.com/scaleapi/SWE-Atlas"
+    commit: "b3cdddf44414c0ccca50c6e89fe978bb4d844d26"
+
+  swe_interact:
+    repository: "https://github.com/scaleapi/SWE-Interact"
+    commit: "b32f98c3b8f76ca65e84341d1f30e5af7135f85d"
+
+  wandr:
+    repository: "https://github.com/perplexityai/wandr"
+    commit: "9ea23c7f24d0aaabc2c87b26815a513001b2e7ce"
+
+  terminal_bench:
+    repository: "https://github.com/harbor-framework/terminal-bench"
+    commit: "4070d6cef56a7d20cb5dc98d5e10ada88a6b9440"
+
+benchmarks:
+
+  featbench:
+    name: "FeatBench"
+    source: "harbor_datasets"
+    metric: "binary"
+    rule: "1 for full resolution under the supplied feature tests and selected regression tests. The reward alone does not measure the quality of agent-written tests."
+    web_research: false
+    model_judge: "none"
+    requires: "Build or obtain the repository image and required dependencies."
+    guide: "https://github.com/harbor-framework/harbor/tree/956fcb575dcc0cc21810c18445f68f38a4efb22a/adapters/featbench"
+
+  terminal-bench:
+    name: "Terminal-Bench v4.1.0"
+    source: "terminal_bench"
+    metric: "binary"
+    rule: "1 when the original task verifier accepts the submission. The task-specific checks are summarized in each entry."
+    web_research: false
+    model_judge: "none"
+    requires: "CPU containers with support for separate verifier environments. Check sidecars, disk and memory before scheduling."
+    guide: "https://github.com/harbor-framework/terminal-bench/releases/tag/v4.1.0"
+
+  swtbench-verified:
+    name: "SWT-Bench Verified"
+    source: "harbor_datasets"
+    metric: "binary"
+    rule: "1 if the original test-generation verifier accepts the tests. They must expose the defect on the original code and pass after the trusted fix. Preserve the separate coverage evidence if present."
+    web_research: false
+    model_judge: "none"
+    requires: "SWT-Bench images and test infrastructure. Submit test changes only. Issue overlap with earlier repairs does not make the two scores equivalent."
+    guide: "https://github.com/harbor-framework/harbor/tree/956fcb575dcc0cc21810c18445f68f38a4efb22a/adapters/swtbench"
+
+  deepsynth:
+    name: "DeepSynth"
+    source: "harbor_datasets"
+    metric: "key_value_f1"
+    rule: "F1 over flattened JSON key-value pairs, from 0 to 1. Optional semantic judging can upgrade partial results to 1."
+    web_research: true
+    model_judge: "optional"
+    requires: "Use deterministic scoring for the listed profiles. Keep ANTHROPIC_API_KEY out of the verifier in this mode. Check live data availability. Record semantic fallback runs separately."
+    guide: "https://github.com/harbor-framework/harbor/tree/956fcb575dcc0cc21810c18445f68f38a4efb22a/adapters/deepsynth"
+
+  dabstep:
+    name: "DABstep"
+    source: "harbor_datasets"
+    metric: "binary"
+    rule: "1 for an accepted final answer. The official numeric comparator considers rounding precision and floating-point tolerance."
+    web_research: false
+    model_judge: "none"
+    requires: "Task-supplied documentation and transaction files. No live payment integration is needed."
+    guide: "https://github.com/harbor-framework/harbor/tree/956fcb575dcc0cc21810c18445f68f38a4efb22a/adapters/dabstep"
+
+  widesearch:
+    name: "WideSearch"
+    source: "harbor_datasets"
+    metric: "item_f1"
+    rule: "Use f1_by_item in reward.json, also written to reward.txt, from 0 to 1. Row F1 is secondary."
+    web_research: true
+    model_judge: "required_for_reference_protocol"
+    requires: "Provide a compatible judge for row alignment and applicable column comparisons. Freeze the model and endpoint. Check verifier completion before accepting zero."
+    guide: "https://github.com/harbor-framework/harbor/tree/956fcb575dcc0cc21810c18445f68f38a4efb22a/adapters/widesearch"
+
+  wandr:
+    name: "WANDR"
+    source: "wandr"
+    metric: "soft_recall_full"
+    rule: "Use full-lineage soft recall from the official scoremap. Keep precision, F1 and retrieval-only diagnostics. Check submitted sources, evidence and entity coverage through the native grader."
+    web_research: true
+    model_judge: "required"
+    requires: "The reference verifier uses paid Perplexity page fetching and OpenAI judging. Confirm access and cost for both. Preserve the required JSONL filenames."
+    guide: "https://github.com/perplexityai/wandr/blob/9ea23c7f24d0aaabc2c87b26815a513001b2e7ce/README.md"
+
+  swe-atlas-qna:
+    name: "SWE Atlas v1.1 Codebase QnA"
+    source: "swe_atlas"
+    metric: "binary"
+    rule: "Use the official 0 or 1 reward from rubric judgments on the written answer. Keep rubric scores as diagnostics. The publisher uses majority voting across three judge votes."
+    web_research: false
+    model_judge: "required"
+    requires: "Use the v1.1 publisher setup with Modal and a judge endpoint. Preserve the network allowlist and answer file protocol. Keep v1.0 scores separate."
+    guide: "https://github.com/scaleapi/SWE-Atlas/blob/b3cdddf44414c0ccca50c6e89fe978bb4d844d26/README.md"
+
+  swe-interact:
+    name: "SWE-Interact"
+    source: "swe_interact"
+    metric: "binary"
+    rule: "Use the final step reward. The selected tasks require both baseline and new tests to pass. The five stages form one assignment."
+    web_research: false
+    model_judge: "none_for_selected_tasks"
+    requires: "Use the multi-turn configuration, compatible Harbor support, a user simulator and the reference Modal setup. User simulation can incur additional charges."
+    guide: "https://github.com/scaleapi/SWE-Interact/blob/b32f98c3b8f76ca65e84341d1f30e5af7135f85d/README.md"
+
+  theagentcompany:
+    name: "TheAgentCompany"
+    source: "harbor_datasets"
+    metric: "checkpoint_fraction"
+    rule: "Earned checkpoint points divided by all available points, from 0 to 1. Use the original evaluation environment."
+    web_research: false
+    model_judge: "check_task"
+    requires: "Start the simulated company services, configure the host and check model-backed evaluation or coworkers. Reset shared state between trials and keep messages inside the sandbox."
+    guide: "https://github.com/harbor-framework/harbor/tree/956fcb575dcc0cc21810c18445f68f38a4efb22a/adapters/theagentcompany"
+
+  swe-lancer:
+    name: "SWE-Lancer Diamond IC"
+    source: "harbor_datasets"
+    metric: "binary"
+    rule: "1 for passing the publisher's implementation tests on the Expensify task."
+    web_research: false
+    model_judge: "none"
+    requires: "Browser-capable x86_64 environment. Confirm compatibility on Apple Silicon."
+    guide: "https://github.com/harbor-framework/harbor/tree/956fcb575dcc0cc21810c18445f68f38a4efb22a/adapters/swelancer"
+
+  featurebench:
+    name: "FeatureBench"
+    source: "harbor_datasets"
+    metric: "binary"
+    rule: "1 if the supplied compatibility test suite passes for this level-two task."
+    web_research: false
+    model_judge: "none"
+    requires: "Check the Python environment and project installation. This suite supplies a detailed interface scaffold."
+    guide: "https://github.com/harbor-framework/harbor/tree/956fcb575dcc0cc21810c18445f68f38a4efb22a/adapters/featurebench"
+
+  devopsgym:
+    name: "DevOps-Gym"
+    source: "harbor_datasets"
+    metric: "binary"
+    rule: "The end-to-end verifier checks build, monitoring, issue repair and test generation together."
+    web_research: false
+    model_judge: "check_task"
+    requires: "Review the task contract before use. The task directory name can disclose the target diagnosis."
+    guide: "https://github.com/harbor-framework/harbor/tree/956fcb575dcc0cc21810c18445f68f38a4efb22a/adapters/devopsgym"
+
+tasks:
+
+  featbench/modelcontextprotocol__python-sdk-722:
+    name: "MCP Python SDK 722 · Protocol negotiation"
+    benchmark: "featbench"
+    skill: "feature development"
+    status: "candidate"
+    description: "Add protocol negotiation that keeps older clients working through server upgrades."
+    checks: "Compatibility with supported and unsupported client versions."
+    directory: "datasets/featbench/modelcontextprotocol__python-sdk-722"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/featbench/modelcontextprotocol__python-sdk-722"
+    agent_timeout_sec: 4800
+    cpus: 8
+    memory: "8G"
+
+  featbench/openai__openai-agents-python-1124:
+    name: "OpenAI Agents Python 1124 · Tool parameter constraints"
+    benchmark: "featbench"
+    skill: "feature development"
+    status: "candidate"
+    description: "Expose Pydantic Field annotations on tool inputs and preserve existing tool behavior."
+    checks: "Schema generation and constraint validation."
+    directory: "datasets/featbench/openai__openai-agents-python-1124"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/featbench/openai__openai-agents-python-1124"
+    agent_timeout_sec: 4800
+    cpus: 2
+    memory: "4G"
+
+  terminal-bench/react-lead-form:
+    name: "React lead form · Shared CRM workflow"
+    benchmark: "terminal-bench"
+    skill: "frontend integration"
+    status: "candidate"
+    description: "Repair the React and TypeScript form, validation, reconciliation and CRM export through a shared submission pipeline."
+    checks: "The native checker evaluates tests, build, shared behavior and repeatable submissions."
+    directory: "tasks/react-lead-form"
+    link: "https://github.com/harbor-framework/terminal-bench/tree/4070d6cef56a7d20cb5dc98d5e10ada88a6b9440/tasks/react-lead-form"
+    agent_timeout_sec: 28800
+    cpus: 2
+    memory_mb: 4096
+
+  terminal-bench/cumulative-layout-shift:
+    name: "Cumulative layout shift · Stable pages"
+    benchmark: "terminal-bench"
+    skill: "frontend performance"
+    status: "candidate"
+    description: "Eliminate layout shifts while preserving visible elements, styling and analytics."
+    checks: "The browser evaluation covers DOM, visual integrity and layout stability. Harbor awards 1 only for a native overall score of 100."
+    directory: "tasks/cumulative-layout-shift"
+    link: "https://github.com/harbor-framework/terminal-bench/tree/4070d6cef56a7d20cb5dc98d5e10ada88a6b9440/tasks/cumulative-layout-shift"
+    agent_timeout_sec: 28800
+    cpus: 4
+    memory_mb: 8192
+
+  terminal-bench/session-window-debug:
+    name: "Session window · Event-time debugging"
+    benchmark: "terminal-bench"
+    skill: "backend diagnosis"
+    status: "candidate"
+    description: "Use the local design specification to repair incorrect session results, lost state and stalled output."
+    checks: "All nine verifier tests must pass with a valid test report."
+    directory: "tasks/session-window-debug"
+    link: "https://github.com/harbor-framework/terminal-bench/tree/4070d6cef56a7d20cb5dc98d5e10ada88a6b9440/tasks/session-window-debug"
+    agent_timeout_sec: 28800
+    cpus: 2
+    memory_mb: 4096
+
+  terminal-bench/live-database-cutover:
+    name: "Live database cutover · MySQL to PostgreSQL"
+    benchmark: "terminal-bench"
+    skill: "database migration"
+    status: "candidate"
+    description: "Migrate a running API under concurrent traffic without failed requests, stale reads or observable API changes. Keep per-endpoint p95 latency within 10 ms of baseline."
+    checks: "All native checks must pass, including startup without MySQL. Requires multiple services and a separate verifier. Review pinned-version behavior before interpreting failures."
+    directory: "tasks/live-database-cutover"
+    link: "https://github.com/harbor-framework/terminal-bench/tree/4070d6cef56a7d20cb5dc98d5e10ada88a6b9440/tasks/live-database-cutover"
+    agent_timeout_sec: 28800
+    cpus: 16
+    memory_mb: 16384
+    note: "The published task specifies 16 CPUs and 16384 MB for each environment. Use comparable hosts for latency checks. A report on an earlier revision is not proof of a defect in the pinned release."
+    issue: "https://github.com/harbor-framework/terminal-bench/issues/2450"
+
+  swtbench-verified/pytest-dev__pytest-10356:
+    name: "pytest 10356 · Markers and multiple inheritance"
+    benchmark: "swtbench-verified"
+    skill: "test writing"
+    status: "candidate"
+    description: "Write tests for class markers inherited from several base classes."
+    checks: "Marker discovery through the method resolution order."
+    directory: "datasets/swtbench-verified/pytest-dev__pytest-10356"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/swtbench-verified/pytest-dev__pytest-10356"
+    agent_timeout_sec: 1200
+
+  swtbench-verified/sympy__sympy-20438:
+    name: "SymPy 20438 · Subsets of product sets"
+    benchmark: "swtbench-verified"
+    skill: "test writing"
+    status: "candidate"
+    description: "Reproduce inconsistent subset results involving product sets and finite sets of tuples."
+    checks: "Correct subset relationships for the reported cases."
+    directory: "datasets/swtbench-verified/sympy__sympy-20438"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/swtbench-verified/sympy__sympy-20438"
+    agent_timeout_sec: 1200
+
+  deepsynth/11:
+    name: "DeepSynth 11 · Canadian election polls"
+    benchmark: "deepsynth"
+    skill: "web research and calculation"
+    status: "candidate"
+    description: "Gather final polls from six sources, compute mean squared errors against election results and rank the pollsters."
+    checks: "Return the required numeric mapping in /app/answer.json."
+    directory: "datasets/deepsynth/11"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/deepsynth/11"
+    agent_timeout_sec: 3600
+
+  deepsynth/19:
+    name: "DeepSynth 19 · Airline network analysis"
+    benchmark: "deepsynth"
+    skill: "web research and calculation"
+    status: "candidate"
+    description: "Combine historical OpenSky flight data with the original PageRank method to identify five leading airports for Qatar Airways."
+    checks: "Return airport codes mapped to PageRank values in /app/answer.json."
+    directory: "datasets/deepsynth/19"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/deepsynth/19"
+    agent_timeout_sec: 3600
+
+  dabstep/dabstep-1274:
+    name: "DABstep 1274 · Transaction fee"
+    benchmark: "dabstep"
+    skill: "document and data analysis"
+    status: "candidate"
+    description: "Use the supplied documentation and data to calculate the average fee for a specified credit transaction."
+    checks: "Write the requested six-decimal EUR value alone in /app/answer.txt."
+    directory: "datasets/dabstep/dabstep-1274"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/dabstep/dabstep-1274"
+    agent_timeout_sec: 1800
+    cpus: 1
+    memory: "4G"
+
+  widesearch/widesearch-ws-zh-002:
+    name: "WideSearch ZH 002 · Hong Kong business degrees"
+    benchmark: "widesearch"
+    skill: "Chinese web research"
+    status: "candidate"
+    description: "Compare eligible 2026 programs at three universities, tuition and entry conditions in one Chinese Markdown table."
+    checks: "Submit the requested table to /workspace/output.md. Apply the stated exclusions and units."
+    directory: "datasets/widesearch/widesearch-ws-zh-002"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/widesearch/widesearch-ws-zh-002"
+    agent_timeout_sec: 1800
+    cpus: 1
+    memory_mb: 4096
+
+  wandr/coding-agent-protocols:
+    name: "WANDR · Coding agent protocols"
+    benchmark: "wandr"
+    skill: "technical research"
+    status: "optional"
+    description: "Compare MCP and ACP across four roles each and at least six implementations per role. Back capabilities with primary-source URLs and excerpts."
+    checks: "Coverage by protocol and role, direct support versus bridges and quality of supporting evidence."
+    directory: "datasets/wandr/coding-agent-protocols"
+    link: "https://github.com/perplexityai/wandr/tree/9ea23c7f24d0aaabc2c87b26815a513001b2e7ce/datasets/wandr/coding-agent-protocols"
+    agent_timeout_sec: 57600
+    cpus: 2
+    memory_mb: 8192
+
+  wandr/social-api-vendor-evidence:
+    name: "WANDR · Social publishing APIs"
+    benchmark: "wandr"
+    skill: "product research"
+    status: "optional"
+    description: "Investigate at least 40 products for API access, pricing, quota limits, supported networks and working integrations."
+    checks: "Distinguish direct publishing, read access and mediated integrations with evidence."
+    directory: "datasets/wandr/social-api-vendor-evidence"
+    link: "https://github.com/perplexityai/wandr/tree/9ea23c7f24d0aaabc2c87b26815a513001b2e7ce/datasets/wandr/social-api-vendor-evidence"
+    agent_timeout_sec: 57600
+    cpus: 2
+    memory_mb: 8192
+
+  wandr/ai-mlops-vendor-claims:
+    name: "WANDR · AI and MLOps vendor claims"
+    benchmark: "wandr"
+    skill: "product research"
+    status: "optional"
+    description: "Investigate at least 50 providers and compare their claims with independent evidence."
+    checks: "Coverage and substantiation across claim families. Market demand and willingness to pay remain outside the task."
+    directory: "datasets/wandr/ai-mlops-vendor-claims"
+    link: "https://github.com/perplexityai/wandr/tree/9ea23c7f24d0aaabc2c87b26815a513001b2e7ce/datasets/wandr/ai-mlops-vendor-claims"
+    agent_timeout_sec: 57600
+    cpus: 2
+    memory_mb: 8192
+
+  swe-atlas-qna/qa-6905333b74f22949d97ba999:
+    name: "SWE Atlas · Stale selector cache"
+    benchmark: "swe-atlas-qna"
+    skill: "code investigation"
+    status: "optional"
+    description: "Investigate stale state without editing the repository. Explain comparisons, cache keys and invalidation with measured invocation counts."
+    checks: "Evidence from code paths and runtime observations."
+    directory: "data/qa/qa-6905333b74f22949d97ba999"
+    link: "https://github.com/scaleapi/SWE-Atlas/tree/b3cdddf44414c0ccca50c6e89fe978bb4d844d26/data/qa/qa-6905333b74f22949d97ba999"
+    agent_timeout_sec: 10800
+    cpus: 2
+    memory_mb: 8192
+
+  swe-atlas-qna/qa-6905333b74f22949d97ba998:
+    name: "SWE Atlas · Calypso Reader startup"
+    benchmark: "swe-atlas-qna"
+    skill: "code investigation"
+    status: "optional"
+    description: "Trace local startup, readiness, ports, API calls and Redux actions for an initial Reader load."
+    checks: "Repository-backed explanation of the startup and request sequence."
+    directory: "data/qa/qa-6905333b74f22949d97ba998"
+    link: "https://github.com/scaleapi/SWE-Atlas/tree/b3cdddf44414c0ccca50c6e89fe978bb4d844d26/data/qa/qa-6905333b74f22949d97ba998"
+    agent_timeout_sec: 10800
+    cpus: 2
+    memory_mb: 8192
+
+  swe-interact/deepswe_clack-async-autocomplete-options:
+    name: "Clack · Asynchronous autocomplete"
+    benchmark: "swe-interact"
+    skill: "interactive development"
+    status: "optional"
+    description: "Extend autocomplete with asynchronous search while preserving existing synchronous behavior. Complete planning, implementation, tests and handoffs."
+    checks: "Compatibility, async behavior and final test results."
+    directory: "data/multiturn/deepswe_clack-async-autocomplete-options"
+    link: "https://github.com/scaleapi/SWE-Interact/tree/b32f98c3b8f76ca65e84341d1f30e5af7135f85d/data/multiturn/deepswe_clack-async-autocomplete-options"
+    agent_step_timeouts_sec:
+      - 2400
+      - 5400
+      - 900
+      - 3600
+      - 900
+    cpus: 2
+    memory_mb: 8192
+
+  swe-interact/deepswe_awilix-async-container-initialization:
+    name: "Awilix · Dependency-aware startup"
+    benchmark: "swe-interact"
+    skill: "interactive development"
+    status: "optional"
+    description: "Implement asynchronous initialization with startup ordering, concurrency controls and timing information across multiple user turns."
+    checks: "Dependency handling, startup metrics and final test results."
+    directory: "data/multiturn/deepswe_awilix-async-container-initialization"
+    link: "https://github.com/scaleapi/SWE-Interact/tree/b32f98c3b8f76ca65e84341d1f30e5af7135f85d/data/multiturn/deepswe_awilix-async-container-initialization"
+    agent_step_timeouts_sec:
+      - 2400
+      - 5400
+      - 900
+      - 3600
+      - 900
+    cpus: 2
+    memory_mb: 8192
+
+  swtbench-verified/django__django-11333:
+    name: "Django 11333 · URL resolver reuse"
+    benchmark: "swtbench-verified"
+    skill: "test writing"
+    status: "optional"
+    description: "Write a regression test for duplicate construction of URL resolvers."
+    checks: "Resolver reuse under the reported URL configuration."
+    directory: "datasets/swtbench-verified/django__django-11333"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/swtbench-verified/django__django-11333"
+    agent_timeout_sec: 1200
+
+  swtbench-verified/django__django-15103:
+    name: "Django 15103 · Optional JSON script element ID"
+    benchmark: "swtbench-verified"
+    skill: "test writing"
+    status: "optional"
+    description: "Add tests for JSON script rendering when the element ID is omitted."
+    checks: "Correct output with and without an explicit element ID."
+    directory: "datasets/swtbench-verified/django__django-15103"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/swtbench-verified/django__django-15103"
+    agent_timeout_sec: 1200
+
+  swtbench-verified/pytest-dev__pytest-10051:
+    name: "pytest 10051 · Captured logs after clearing"
+    benchmark: "swtbench-verified"
+    skill: "test writing"
+    status: "optional"
+    description: "Reproduce the inconsistency between clearing captured logs and querying phase records."
+    checks: "Record retrieval after clearing and capturing again."
+    directory: "datasets/swtbench-verified/pytest-dev__pytest-10051"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/swtbench-verified/pytest-dev__pytest-10051"
+    agent_timeout_sec: 1200
+
+  swtbench-verified/sympy__sympy-22080:
+    name: "SymPy 22080 · Modular arithmetic in generated functions"
+    benchmark: "swtbench-verified"
+    skill: "test writing"
+    status: "optional"
+    description: "Reproduce a change in arithmetic when converting a modular expression to a callable."
+    checks: "Agreement between the generated function and the intended modular expression."
+    directory: "datasets/swtbench-verified/sympy__sympy-22080"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/swtbench-verified/sympy__sympy-22080"
+    agent_timeout_sec: 1200
+
+  theagentcompany/research-answer-questions-on-paper:
+    name: "Paper analysis · Noise simulation"
+    benchmark: "theagentcompany"
+    skill: "paper analysis"
+    status: "optional"
+    description: "Retrieve the supplied paper and analysis sheet from simulated storage and answer the questions in place."
+    checks: "File placement and answers in the requested format."
+    directory: "datasets/theagentcompany/research-answer-questions-on-paper"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/theagentcompany/research-answer-questions-on-paper"
+    agent_timeout_sec: 7200
+    cpus: 2
+    memory_mb: 4096
+    original_brief: "https://github.com/TheAgentCompany/TheAgentCompany/blob/98b68ef82a47690c316f42fddb05baafaab56851/workspaces/tasks/research-answer-questions-on-paper/task.md"
+
+  theagentcompany/research-reproduce-figures:
+    name: "Survey paper · Figures and tables"
+    benchmark: "theagentcompany"
+    skill: "research deliverables"
+    status: "optional"
+    description: "Recreate three PDF figures and three LaTeX tables with compiled PDFs. Request feedback on figures only inside the simulated company."
+    checks: "Artifact delivery and sharing constraints. This measures document reproduction, not experimental replication."
+    directory: "datasets/theagentcompany/research-reproduce-figures"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/theagentcompany/research-reproduce-figures"
+    agent_timeout_sec: 7200
+    cpus: 2
+    memory_mb: 4096
+    original_brief: "https://github.com/TheAgentCompany/TheAgentCompany/blob/98b68ef82a47690c316f42fddb05baafaab56851/workspaces/tasks/research-reproduce-figures/task.md"
+
+  featbench/openai__openai-agents-python-1080:
+    name: "OpenAI Agents Python 1080 · Realtime session history"
+    benchmark: "featbench"
+    skill: "feature development"
+    status: "optional"
+    description: "Rework tool-call handling in the main event flow and keep conversation history synchronized."
+    checks: "Tool-call ordering and history updates."
+    directory: "datasets/featbench/openai__openai-agents-python-1080"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/featbench/openai__openai-agents-python-1080"
+    agent_timeout_sec: 4800
+    cpus: 2
+    memory: "4G"
+
+  swe-lancer/12155_1:
+    name: "Expensify 12155 · Pasted HTML formatting"
+    benchmark: "swe-lancer"
+    skill: "frontend repair"
+    status: "optional"
+    description: "Preserve paragraphs and spacing when HTML is pasted into chat."
+    checks: "Browser reproduction and acceptance tests."
+    directory: "datasets/swe-lancer/12155_1"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/swe-lancer/12155_1"
+    agent_timeout_sec: 3000
+    cpus: 1
+    memory: "8G"
+
+  featurebench/fastapi__fastapi.02e108d1.test_compat.71e8518f.lv2:
+    name: "FastAPI · Compatibility module"
+    benchmark: "featurebench"
+    skill: "feature development"
+    status: "optional"
+    description: "Implement the requested compatibility interfaces against the supplied scaffold."
+    checks: "The packaged compatibility test file must pass."
+    directory: "datasets/featurebench/fastapi__fastapi.02e108d1.test_compat.71e8518f.lv2"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/featurebench/fastapi__fastapi.02e108d1.test_compat.71e8518f.lv2"
+    agent_timeout_sec: 3600
+    cpus: 2
+    memory: "8G"
+
+  devopsgym/end_to_end_pocketbase__memory-leak:
+    name: "PocketBase · Service monitoring"
+    benchmark: "devopsgym"
+    skill: "operational diagnosis"
+    status: "review"
+    description: "Observe a live service and explain an anomalous resource pattern."
+    checks: "Review required. The prompt asks for a diagnostic response while the end-to-end verifier invokes four work stages. Exclude from automatic selection."
+    directory: "datasets/devopsgym/end_to_end_pocketbase__memory-leak"
+    link: "https://github.com/harbor-framework/harbor-datasets/tree/37db108843a49bb31a592e37a75e2c40dc3f9749/datasets/devopsgym/end_to_end_pocketbase__memory-leak"
+    agent_timeout_sec: 3000
+    memory_mb: 8192
+    caution: "Check tests/run-all-tests.sh against instruction.md and avoid exposing the diagnostic task slug."
+
+more_benchmarks:
+  scale-ai/hil-bench-swe-ask-human: "HiL-Bench SWE. Select when missing information and asking for clarification matter. Requires the ask-human service."
+  scale-ai/swe-atlas-rf: "SWE Atlas refactoring. Compare preserved behavior and rubric-based engineering quality."
+  scale-ai/swe-atlas-tw: "SWE Atlas test writing. Tests must detect replaced implementations. Check version and rubric judge."
+  snorkel-ai/senior-swe-bench-v2026.06: "Senior SWE-Bench. Under-specified features, adaptive validation and runtime debugging."
+  scale-ai/swe-bench-pro: "SWE-bench Pro. Larger multilingual repository repairs."
+  grafana/o11y-bench: "Grafana O11y-Bench. Incidents with telemetry services and a model grader."
+  lohitha0607/research-agent-trapset: "Research Agent Trapset. Code-graded fact checking for namesakes, stale roles and unsupported answers."
+  kgmon/deepsearchqa: "DeepSearchQA. Multi-step factual searches with a model grader."
+  mercor/apex-agents-1-1: "APEX-Agents 1.1. Professional work on controlled files and messages with rubric scoring."
+  replicationbench/replicationbench: "ReplicationBench. Quantitative reproduction of paper results."
+  bespokelabs/autoresearch-exam: "AutoResearchExam. Long ML optimization with validation feedback, hidden tests and potential GPU requirements."
+  "https://github.com/harbor-framework/harbor/tree/956fcb575dcc0cc21810c18445f68f38a4efb22a/adapters/research-code-bench": "ResearchCodeBench. Implement paper-derived code with functional tests."

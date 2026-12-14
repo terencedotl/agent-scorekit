@@ -1,0 +1,14 @@
+schema = "harbor-selection/v1"
+harbor = "0.28.0"
+dataset = "terminal-bench@2.0"
+revision = "69671fbaac6d67a7ef0dfec016cc38a64ef7a77c"
+tasks = ["adaptive-rejection-sampler"]
+task_toml_sha256 = "4b743f614201e2df2138f70c2b6ede2478b5646801c726393cad02892d039683"
+environment = "docker"
+n_samples = 1
+max_retries = 0
+timeout_sec = 600
+
+[[agents]]
+name = "oracle"
+version = "1.0.0"
