@@ -2,19 +2,19 @@
 
 [English](README.md) · [设计与复用](docs/design.md) · [文件规范](docs/files.md) · [回执适配](docs/adapters.md) · [宿主验证](docs/launch.md) · [Harbor 后端](docs/harbor.md)
 
-Agent ScoreKit 1.0.0 用于比较智能体框架和插件配置。它冻结分配计划、核对实际运行条件、独立验收最终状态，并在同一批任务上比较严格通过率、成本和帕累托评分。离线评分无需联网、调用模型、安装复核 Skill 或启动服务。执行器负责跑任务，源码仓库另提供可选的宿主检查和 Harbor 后端。
+Agent ScoreKit 1.0.1 用于比较智能体框架和插件配置。它冻结分配计划、核对实际运行条件、独立验收最终状态，并在同一批任务上比较严格通过率、成本和帕累托评分。离线评分无需联网、调用模型、安装复核 Skill 或启动服务。执行器负责跑任务，源码仓库另提供可选的宿主检查和 Harbor 后端。
 
 ## 通过 npm 安装
 
 命令行工具需要 Node.js、npm 和已加入 PATH 的 CPython 3.12。启动器在 macOS 和 Linux 上调用 `python3.12`，在 Windows 上调用 `py -3.12`。本版本已在 Apple Silicon Mac 上使用 Node.js 24 和 CPython 3.12 验证，尚未验证 Linux 和 Windows。
 
 ```sh
-npm install -g agent-scorekit@1.0.0
+npm install -g agent-scorekit@1.0.1
 agent-scorekit --version
 agent-scorekit demo out/comparison --panel configured
 ```
 
-用浏览器打开 `out/comparison/report.html`。示例写完文件即退出。用 `agent-scorekit --help` 查看全部命令，用 `npm uninstall -g agent-scorekit` 卸载。也可从 [GitHub Release](https://github.com/terencedotl/agent-scorekit/releases/tag/v1.0.0) 下载发行包，再运行 `npm install -g ./agent-scorekit-1.0.0.tgz`。
+用浏览器打开 `out/comparison/report.html`。示例写完文件即退出。用 `agent-scorekit --help` 查看全部命令，用 `npm uninstall -g agent-scorekit` 卸载。也可从 [GitHub Release](https://github.com/terencedotl/agent-scorekit/releases/tag/v1.0.1) 下载发行包，再运行 `npm install -g ./agent-scorekit-1.0.1.tgz`。
 
 npm 包提供离线评分命令。下文评分命令中的 `python3.12 -m agent_scorekit` 可替换为 `agent-scorekit`。[源码仓库](https://github.com/terencedotl/agent-scorekit) 另含示例生成器、可选 Harbor 执行器、宿主验证和项目 Skill。源码保留 `python3.12 -m harness_score` 入口和已有数据协议。
 

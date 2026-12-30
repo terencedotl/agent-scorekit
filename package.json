@@ -1,6 +1,6 @@
 {
   "name": "agent-scorekit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Offline Pareto scoring and paired cost reports for agent harnesses and plugins. Requires CPython 3.12.",
   "license": "Apache-2.0",
   "repository": {

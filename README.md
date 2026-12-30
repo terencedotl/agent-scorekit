@@ -2,19 +2,19 @@
 
 [简体中文](README_zh.md) · [Design and reuse](docs/design.md) · [File contract](docs/files.md) · [Receipt adapters](docs/adapters.md) · [Host checks](docs/launch.md) · [Harbor backend](docs/harbor.md)
 
-Agent ScoreKit 1.0.0 compares agent harnesses and plugin configurations on the same assignments. It freezes the plan, checks what ran, verifies final states independently and reports strict pass rates, costs and Pareto scores. Offline scoring needs no network, model calls, reviewer Skill or service. Runners execute the tasks. The source checkout includes optional host checks and a Harbor backend.
+Agent ScoreKit 1.0.1 compares agent harnesses and plugin configurations on the same assignments. It freezes the plan, checks what ran, verifies final states independently and reports strict pass rates, costs and Pareto scores. Offline scoring needs no network, model calls, reviewer Skill or service. Runners execute the tasks. The source checkout includes optional host checks and a Harbor backend.
 
 ## Install from npm
 
 The CLI needs Node.js, npm and CPython 3.12 on your PATH. The launcher calls `python3.12` on macOS and Linux and `py -3.12` on Windows. The release was tested on Apple Silicon macOS with Node.js 24 and CPython 3.12. Linux and Windows have not been verified.
 
 ```sh
-npm install -g agent-scorekit@1.0.0
+npm install -g agent-scorekit@1.0.1
 agent-scorekit --version
 agent-scorekit demo out/comparison --panel configured
 ```
 
-Open `out/comparison/report.html` in a browser. The demo writes its files and exits. Run `agent-scorekit --help` for all commands and `npm uninstall -g agent-scorekit` to uninstall. You can also download [the release archive](https://github.com/terencedotl/agent-scorekit/releases/tag/v1.0.0) and install it with `npm install -g ./agent-scorekit-1.0.0.tgz`.
+Open `out/comparison/report.html` in a browser. The demo writes its files and exits. Run `agent-scorekit --help` for all commands and `npm uninstall -g agent-scorekit` to uninstall. You can also download [the release archive](https://github.com/terencedotl/agent-scorekit/releases/tag/v1.0.1) and install it with `npm install -g ./agent-scorekit-1.0.1.tgz`.
 
 The npm package contains the offline scorer. Substitute `agent-scorekit` for `python3.12 -m agent_scorekit` in the scoring commands below. The [source repository](https://github.com/terencedotl/agent-scorekit) also contains the example generators, optional Harbor executor, host checks and project Skill. The source retains the `python3.12 -m harness_score` entry point and existing data schemas.
 
